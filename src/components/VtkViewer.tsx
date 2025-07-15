@@ -1,0 +1,236 @@
+import { useEffect, useRef } from "react";
+import { polysegServices } from "../services/polyseg-services";
+import "@kitware/vtk.js/Rendering/Profiles/Geometry";
+
+import vtkRenderWindow from "@kitware/vtk.js/Rendering/Core/RenderWindow";
+import vtkRenderer from "@kitware/vtk.js/Rendering/Core/Renderer";
+import vtkOpenGLRenderWindow from "@kitware/vtk.js/Rendering/OpenGL/RenderWindow";
+import vtkRenderWindowInteractor from "@kitware/vtk.js/Rendering/Core/RenderWindowInteractor";
+import vtkInteractorStyleTrackballCamera from "@kitware/vtk.js/Interaction/Style/InteractorStyleTrackballCamera";
+import vtkActor from "@kitware/vtk.js/Rendering/Core/Actor";
+import vtkMapper from "@kitware/vtk.js/Rendering/Core/Mapper";
+import vtkPolyData from "@kitware/vtk.js/Common/DataModel/PolyData";
+import vtkPoints from "@kitware/vtk.js/Common/Core/Points";
+import vtkCellArray from "@kitware/vtk.js/Common/Core/CellArray";
+
+import {
+  LabelmapData,
+  RawLabelmap,
+  SurfaceMesh,
+  VtkContextType,
+} from "../types/common";
+import { clearAllSegmentations, getNextColor, getUniqueSegmentValues, getValidRGBColor } from "../utils/common";
+
+interface VtkViewerProps {
+  segLabelmaps: RawLabelmap[] | null;
+}
+
+export const VtkViewer = ({ segLabelmaps }: VtkViewerProps) => {
+  const vtkContainerRef = useRef<HTMLDivElement>(null);
+
+  const vtkContext = useRef<VtkContextType>({});
+
+  useEffect(() => {
+    if (!vtkContainerRef.current || vtkContext.current.renderer) return;
+
+    const renderWindow = vtkRenderWindow.newInstance();
+    const renderer = vtkRenderer.newInstance();
+    renderer.setBackground(0.941, 0.949, 0.961);
+
+    renderWindow.addRenderer(renderer);
+
+    const openGLRenderWindow = vtkOpenGLRenderWindow.newInstance();
+    openGLRenderWindow.setContainer(vtkContainerRef.current);
+
+    const { width, height } = vtkContainerRef.current.getBoundingClientRect();
+    openGLRenderWindow.setSize(width, height);
+
+    renderWindow.addView(openGLRenderWindow);
+
+    const interactor = vtkRenderWindowInteractor.newInstance();
+    interactor.setView(openGLRenderWindow);
+    interactor.initialize();
+    interactor.bindEvents(vtkContainerRef.current);
+
+    const interactorStyle = vtkInteractorStyleTrackballCamera.newInstance();
+    interactor.setInteractorStyle(interactorStyle);
+
+    vtkContext.current = {
+      renderWindow,
+      renderer,
+      openGLRenderWindow,
+      interactor,
+      actors: [],
+    };
+
+    const handleResize = () => {
+      if (vtkContainerRef.current && vtkContext.current.openGLRenderWindow) {
+        const { width, height } =
+          vtkContainerRef.current.getBoundingClientRect();
+        vtkContext.current.openGLRenderWindow.setSize(width, height);
+        vtkContext.current.renderWindow?.render();
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      if (vtkContext.current.interactor)
+        vtkContext.current.interactor.unbindEvents();
+
+      vtkContext.current.actors?.forEach((obj) => {
+        if (obj && typeof obj.delete === "function") obj.delete();
+      });
+
+      if (vtkContext.current.renderWindow) {
+        vtkContext.current.renderWindow.removeView(
+          vtkContext.current.openGLRenderWindow
+        );
+        if (vtkContext.current.openGLRenderWindow?.delete)
+          vtkContext.current.openGLRenderWindow.delete();
+        if (vtkContext.current.renderWindow?.delete)
+          vtkContext.current.renderWindow.delete();
+        if (vtkContext.current.interactor?.delete)
+          vtkContext.current.interactor.delete();
+      }
+      vtkContext.current = {};
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!vtkContext.current.renderer) return;
+
+    const { renderer, renderWindow } = vtkContext.current;
+
+    vtkContext.current.actors?.forEach((actor) => renderer.removeActor(actor));
+    vtkContext.current.actors?.forEach((obj) => {
+      if (obj && typeof obj.delete === "function") obj.delete();
+    });
+    vtkContext.current.actors = [];
+    clearAllSegmentations();
+
+    let hasData = false;
+
+    if (segLabelmaps && segLabelmaps.length > 0) {
+      const processSegmentations = async () => {
+        for (const labelmap of segLabelmaps) {
+          try {
+            const uniqueValues = getUniqueSegmentValues(labelmap);
+            if (uniqueValues.length === 0) continue;
+
+            for (const segmentValue of uniqueValues) {
+              const binaryData = new Uint8Array(labelmap.pixelData.length);
+              for (let i = 0; i < labelmap.pixelData.length; i++) {
+                binaryData[i] = labelmap.pixelData[i] === segmentValue ? 1 : 0;
+              }
+
+              const labelmapData: LabelmapData = {
+                data: binaryData,
+                dimensions: [labelmap.cols, labelmap.rows, labelmap.slices],
+                spacing: [
+                  labelmap.pixelSpacing[0],
+                  labelmap.pixelSpacing[1],
+                  labelmap.sliceThickness || 1,
+                ],
+                direction: [1, 0, 0, 0, 1, 0, 0, 0, 1],
+                origin: [0, 0, 0],
+                isovalues: [0.5],
+              };
+
+              try {
+                const surface: SurfaceMesh =
+                  await polysegServices.convertLabelmapToSurface(labelmapData);
+
+                const polyData = vtkPolyData.newInstance();
+
+                const points = vtkPoints.newInstance();
+                points.setData(surface.points);
+                polyData.setPoints(points);
+
+                const polys = vtkCellArray.newInstance();
+                polys.setData(surface.polys);
+                polyData.setPolys(polys);
+
+                const mapper = vtkMapper.newInstance();
+                mapper.setInputData(polyData);
+
+                const actor = vtkActor.newInstance();
+                actor.setMapper(mapper);
+
+                const color = getNextColor();
+                actor.getProperty().setColor(...getValidRGBColor(color));
+                actor.getProperty().setOpacity(0.8);
+
+                renderer.addActor(actor);
+                vtkContext.current.actors?.push(
+                  actor,
+                  mapper,
+                  polyData,
+                  points,
+                  polys
+                );
+
+                hasData = true;
+              } catch (error) {
+                console.error(
+                  `Error processing segment ${segmentValue}:`,
+                  error
+                );
+              }
+            }
+          } catch (error) {
+            console.error(`Error rendering segmentation:`, error);
+          }
+        }
+
+        if (hasData) {
+          renderer.resetCamera();
+        }
+        renderWindow?.render();
+      };
+
+      processSegmentations();
+    }
+  }, [segLabelmaps]);
+
+  return (
+    <div
+      style={{ height: "100%", width: "100%", position: "relative" }}
+      ref={vtkContainerRef}
+    >
+      {!segLabelmaps?.length && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            height: "100%",
+            width: "100%",
+            textAlign: "center",
+            color: "#6b7280",
+            padding: "16px",
+          }}
+        >
+          <div>
+            <h3
+              style={{
+                fontSize: "18px",
+                fontWeight: "500",
+                color: "#374151",
+                margin: "0 0 8px 0",
+              }}
+            >
+              3D Segmentation Viewer
+            </h3>
+            <p style={{ margin: "4px 0" }}>
+              Upload a DICOM-SEG file to visualize segmentations in 3D.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default VtkViewer;
