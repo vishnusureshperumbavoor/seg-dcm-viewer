@@ -18,8 +18,13 @@ import {
   RawLabelmap,
   SurfaceMesh,
   VtkContextType,
-} from "../types/common";
-import { clearAllSegmentations, getNextColor, getUniqueSegmentValues, getValidRGBColor } from "../utils/common";
+} from "../types";
+import {
+  clearAllSegmentations,
+  getNextColor,
+  getUniqueSegmentValues,
+  getValidRGBColor,
+} from "../utils";
 
 interface VtkViewerProps {
   segLabelmaps: RawLabelmap[] | null;

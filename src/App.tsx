@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { parseSeg } from "./utils/parse-dicom";
 import { ControlPanel, VtkViewer } from "./components";
-import { RawLabelmap } from "./types/common";
-import { readFilesAsDataURL } from "./utils/common";
+import { RawLabelmap } from "./types";
+import { readFilesAsDataURL } from "./utils";
 
 export default function App() {
   const [segLabelmaps, setSegLabelmaps] = useState<RawLabelmap[] | null>(null);

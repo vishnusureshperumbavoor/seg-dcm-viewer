@@ -1,4 +1,4 @@
-import { RawLabelmap } from "../types/common";
+import { RawLabelmap } from "../types";
 
 const segmentations = new Map<string, any>();
 const colors: [number, number, number][] = [
