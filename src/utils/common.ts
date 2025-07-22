@@ -24,13 +24,6 @@ export function clearAllSegmentations(): void {
   nextColorIndex = 0;
 }
 
-export function getValidRGBColor(color: any): [number, number, number] {
-  if (Array.isArray(color) && color.length === 3) {
-    return [color[0], color[1], color[2]];
-  }
-  return [1, 1, 1];
-}
-
 export const getUniqueSegmentValues = (labelmap: RawLabelmap) => {
   const uniqueValues = new Set();
   labelmap.pixelData.forEach((value) => {

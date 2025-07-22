@@ -23,7 +23,6 @@ import {
   clearAllSegmentations,
   getNextColor,
   getUniqueSegmentValues,
-  getValidRGBColor,
 } from "../utils";
 
 interface VtkViewerProps {
@@ -164,7 +163,7 @@ export const VtkViewer = ({ segLabelmaps }: VtkViewerProps) => {
                 actor.setMapper(mapper);
 
                 const color = getNextColor();
-                actor.getProperty().setColor(...getValidRGBColor(color));
+                actor.getProperty().setColor(...color);
                 actor.getProperty().setOpacity(0.8);
 
                 renderer.addActor(actor);

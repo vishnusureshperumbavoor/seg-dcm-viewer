@@ -13,19 +13,25 @@ function dataURLToBuffer(dataURL: string) {
   return ab;
 }
 
-function unpackBinarySegmentation(pixelData: Uint8Array, numPixels: number): Uint8Array {
-    const unpacked = new Uint8Array(numPixels);
-    const unpackedBitArray: Uint8Array = BitArray.unpack(pixelData);
-    for (let i = 0; i < numPixels; i++) {
-        unpacked[i] = unpackedBitArray[i];
-    }
-    return unpacked;
+function unpackBinarySegmentation(
+  pixelData: Uint8Array,
+  numPixels: number
+): Uint8Array {
+  const unpacked = new Uint8Array(numPixels);
+  const unpackedBitArray: Uint8Array = BitArray.unpack(pixelData);
+  for (let i = 0; i < numPixels; i++) {
+    unpacked[i] = unpackedBitArray[i];
+  }
+  return unpacked;
 }
 
 export async function parseSeg(url: string) {
   const buffer = dataURLToBuffer(url);
   const dcmDict = DicomMessage.readFile(buffer);
   const dataset = DicomMetaDictionary.naturalizeDataset(dcmDict.dict);
+
+  const isSeg = dataset.SOPClassUID === "1.2.840.10008.5.1.4.1.1.66.4";
+  if (!isSeg) throw new Error("Not a DICOM SEG object");
 
   const pixelElement = dataset.PixelData;
   if (!pixelElement) throw new Error("No Pixel Data found in DICOM SEG");
