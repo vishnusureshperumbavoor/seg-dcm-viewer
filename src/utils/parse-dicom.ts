@@ -30,6 +30,9 @@ export async function parseSeg(url: string) {
   const dcmDict = DicomMessage.readFile(buffer);
   const dataset = DicomMetaDictionary.naturalizeDataset(dcmDict.dict);
 
+  // Store dataset globally for later use
+  (window as any).lastParsedSegDataset = dataset;
+
   const isSeg = dataset.SOPClassUID === "1.2.840.10008.5.1.4.1.1.66.4";
   if (!isSeg) throw new Error("Not a DICOM SEG object");
 
@@ -112,4 +115,92 @@ export async function parseSeg(url: string) {
   }
 
   return labelmaps;
+}
+
+/**
+ * Extracts segmentation structure info from a DICOM SEG dataset.
+ * @param dataset The parsed DICOM SEG dataset.
+ * @param labelmaps The labelmaps returned by parseSeg.
+ * @returns Array of segment info objects.
+ */
+export function extractSegmentationInfo(dataset: any, labelmaps: any[]) {
+  const segmentSequence = dataset.SegmentSequence;
+  const segments = Array.isArray(segmentSequence)
+    ? segmentSequence
+    : [segmentSequence];
+
+  const results = [];
+
+  for (let s = 0; s < segments.length; s++) {
+    const segment = segments[s];
+    // Structure name
+    let name = segment.SegmentLabel || "";
+    if (
+      segment.SegmentedPropertyTypeCodeSequence &&
+      segment.SegmentedPropertyTypeCodeSequence[0]?.CodeMeaning
+    ) {
+      name = segment.SegmentedPropertyTypeCodeSequence[0].CodeMeaning;
+    }
+
+    // Structure Category
+    let category = "";
+    if (
+      segment.SegmentedPropertyCategoryCodeSequence &&
+      segment.SegmentedPropertyCategoryCodeSequence[0]?.CodeMeaning
+    ) {
+      category = segment.SegmentedPropertyCategoryCodeSequence[0].CodeMeaning;
+    }
+
+    // Dimensions and volume
+    const labelmap = labelmaps[s];
+    if (!labelmap) continue;
+
+    const { pixelData, rows, cols, slices, pixelSpacing, sliceThickness } =
+      labelmap;
+    const voxelVolume =
+      (pixelSpacing[0] || 1) * (pixelSpacing[1] || 1) * (sliceThickness || 1); // mm^3
+
+    let voxelCount = 0;
+    let minI = cols,
+      minJ = rows,
+      minK = slices;
+    let maxI = 0,
+      maxJ = 0,
+      maxK = 0;
+    for (let k = 0; k < slices; k++) {
+      for (let j = 0; j < rows; j++) {
+        for (let i = 0; i < cols; i++) {
+          const idx = k * rows * cols + j * cols + i;
+          if (pixelData[idx] > 0) {
+            voxelCount++;
+            if (i < minI) minI = i;
+            if (j < minJ) minJ = j;
+            if (k < minK) minK = k;
+            if (i > maxI) maxI = i;
+            if (j > maxJ) maxJ = j;
+            if (k > maxK) maxK = k;
+          }
+        }
+      }
+    }
+
+    // Dimensions in mm
+    const dimX = (maxI - minI + 1) * (pixelSpacing[0] || 1);
+    const dimY = (maxJ - minJ + 1) * (pixelSpacing[1] || 1);
+    const dimZ = (maxK - minK + 1) * (sliceThickness || 1);
+
+    // Volume in cc
+    const volumeCC = (voxelCount * voxelVolume) / 1000;
+
+    results.push({
+      name,
+      category,
+      dimension_mm: [dimX, dimY, dimZ],
+      volume_cc: volumeCC,
+      voxel_count: voxelCount,
+      segment_number: segment.SegmentNumber,
+    });
+  }
+
+  return results;
 }

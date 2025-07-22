@@ -1,9 +1,14 @@
 interface ControlPanelProps {
   onSegUpload: (file: File | null) => void;
   isLoading: boolean;
+  segStructures?: any[] | null;
 }
 
-export function ControlPanel({ onSegUpload, isLoading }: ControlPanelProps) {
+export function ControlPanel({
+  onSegUpload,
+  isLoading,
+  segStructures,
+}: ControlPanelProps) {
   return (
     <div
       style={{
@@ -88,6 +93,65 @@ export function ControlPanel({ onSegUpload, isLoading }: ControlPanelProps) {
               }}
             ></div>
             <span>Processing data...</span>
+          </div>
+        )}
+
+        {/* Segmentation info table */}
+        {segStructures && segStructures.length > 0 && (
+          <div style={{ marginTop: "16px" }}>
+            <h4
+              style={{
+                margin: "0 0 8px 0",
+                fontSize: "16px",
+                color: "#374151",
+              }}
+            >
+              Segmentation Info
+            </h4>
+            <div style={{ maxHeight: "220px", overflowY: "auto" }}>
+              <table
+                style={{
+                  width: "100%",
+                  fontSize: "13px",
+                  borderCollapse: "collapse",
+                }}
+              >
+                <thead>
+                  <tr style={{ background: "#f3f4f6" }}>
+                    <th style={{ textAlign: "left", padding: "4px" }}>Name</th>
+                    <th style={{ textAlign: "left", padding: "4px" }}>
+                      Category
+                    </th>
+                    <th style={{ textAlign: "left", padding: "4px" }}>
+                      Dims (mm)
+                    </th>
+                    <th style={{ textAlign: "left", padding: "4px" }}>
+                      Volume (cc)
+                    </th>
+                    <th style={{ textAlign: "left", padding: "4px" }}>
+                      Voxels
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {segStructures.map((s, idx) => (
+                    <tr key={idx} style={{ borderBottom: "1px solid #e5e7eb" }}>
+                      <td style={{ padding: "4px" }}>{s.name}</td>
+                      <td style={{ padding: "4px" }}>{s.category}</td>
+                      <td style={{ padding: "4px" }}>
+                        {s.dimension_mm
+                          .map((d: number) => d.toFixed(2))
+                          .join(" × ")}
+                      </td>
+                      <td style={{ padding: "4px" }}>
+                        {s.volume_cc.toFixed(3)}
+                      </td>
+                      <td style={{ padding: "4px" }}>{s.voxel_count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { parseSeg } from "./utils/parse-dicom";
+import { parseSeg, extractSegmentationInfo } from "./utils/parse-dicom";
 import { ControlPanel, VtkViewer } from "./components";
 import { RawLabelmap } from "./types";
 import { readFilesAsDataURL } from "./utils";
@@ -7,16 +7,24 @@ import { readFilesAsDataURL } from "./utils";
 export default function App() {
   const [segLabelmaps, setSegLabelmaps] = useState<RawLabelmap[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [segStructures, setSegStructures] = useState<any[] | null>(null);
 
   const handleSegUpload = async (file: File | null): Promise<void> => {
     if (!file) return;
     setIsLoading(true);
     setSegLabelmaps(null);
+    setSegStructures(null);
 
     try {
       const dataUrls: string[] = await readFilesAsDataURL([file]);
       const labelmaps: RawLabelmap[] = await parseSeg(dataUrls[0]);
       setSegLabelmaps(labelmaps);
+
+      const dataset = (window as any).lastParsedSegDataset;
+      if (dataset && labelmaps) {
+        const structures = extractSegmentationInfo(dataset, labelmaps);
+        setSegStructures(structures);
+      }
     } catch (error) {
       console.error("Error parsing SEG file:", error);
       alert(
@@ -31,7 +39,11 @@ export default function App() {
 
   return (
     <div style={{ display: "flex", height: "100vh", width: "100%" }}>
-      <ControlPanel onSegUpload={handleSegUpload} isLoading={isLoading} />
+      <ControlPanel
+        onSegUpload={handleSegUpload}
+        isLoading={isLoading}
+        segStructures={segStructures}
+      />
       <div style={{ flex: 1, padding: "16px" }}>
         <div
           style={{
