@@ -27,12 +27,18 @@ import {
 
 interface VtkViewerProps {
   segLabelmaps: RawLabelmap[] | null;
+  segmentVisibility?: Record<number, boolean>;
 }
 
-export const VtkViewer = ({ segLabelmaps }: VtkViewerProps) => {
+export const VtkViewer = ({
+  segLabelmaps,
+  segmentVisibility,
+}: VtkViewerProps) => {
   const vtkContainerRef = useRef<HTMLDivElement>(null);
 
   const vtkContext = useRef<VtkContextType>({});
+
+  const segmentActorsRef = useRef<Record<number, any>>({});
 
   useEffect(() => {
     if (!vtkContainerRef.current || vtkContext.current.renderer) return;
@@ -112,13 +118,19 @@ export const VtkViewer = ({ segLabelmaps }: VtkViewerProps) => {
       if (obj && typeof obj.delete === "function") obj.delete();
     });
     vtkContext.current.actors = [];
+    segmentActorsRef.current = {};
     clearAllSegmentations();
 
     let hasData = false;
 
     if (segLabelmaps && segLabelmaps.length > 0) {
       const processSegmentations = async () => {
-        for (const labelmap of segLabelmaps) {
+        for (
+          let labelmapIdx = 0;
+          labelmapIdx < segLabelmaps.length;
+          labelmapIdx++
+        ) {
+          const labelmap = segLabelmaps[labelmapIdx];
           try {
             const uniqueValues = getUniqueSegmentValues(labelmap);
             if (uniqueValues.length === 0) continue;
@@ -166,6 +178,11 @@ export const VtkViewer = ({ segLabelmaps }: VtkViewerProps) => {
                 actor.getProperty().setColor(...color);
                 actor.getProperty().setOpacity(0.8);
 
+                const segmentNumber =
+                  labelmap.segmentNumber !== undefined
+                    ? labelmap.segmentNumber
+                    : segmentValue;
+
                 renderer.addActor(actor);
                 vtkContext.current.actors?.push(
                   actor,
@@ -174,6 +191,7 @@ export const VtkViewer = ({ segLabelmaps }: VtkViewerProps) => {
                   points,
                   polys
                 );
+                segmentActorsRef.current[segmentNumber as number] = actor;
 
                 hasData = true;
               } catch (error) {
@@ -197,6 +215,18 @@ export const VtkViewer = ({ segLabelmaps }: VtkViewerProps) => {
       processSegmentations();
     }
   }, [segLabelmaps]);
+
+  useEffect(() => {
+    if (!segmentVisibility || !vtkContext.current.renderer) return;
+    const actors = segmentActorsRef.current;
+    Object.entries(segmentVisibility).forEach(([segmentNumber, visible]) => {
+      const actor = actors[segmentNumber as any];
+      if (actor) {
+        actor.setVisibility(visible !== false);
+      }
+    });
+    vtkContext.current.renderWindow?.render();
+  }, [segmentVisibility]);
 
   return (
     <div

@@ -8,12 +8,16 @@ export default function App() {
   const [segLabelmaps, setSegLabelmaps] = useState<RawLabelmap[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [segStructures, setSegStructures] = useState<any[] | null>(null);
+  const [segmentVisibility, setSegmentVisibility] = useState<
+    Record<number, boolean>
+  >({});
 
   const handleSegUpload = async (file: File | null): Promise<void> => {
     if (!file) return;
     setIsLoading(true);
     setSegLabelmaps(null);
     setSegStructures(null);
+    setSegmentVisibility({});
 
     try {
       const dataUrls: string[] = await readFilesAsDataURL([file]);
@@ -24,6 +28,11 @@ export default function App() {
       if (dataset && labelmaps) {
         const structures = extractSegmentationInfo(dataset, labelmaps);
         setSegStructures(structures);
+        const visibility: Record<number, boolean> = {};
+        structures.forEach((s: any) => {
+          visibility[s.segment_number] = true;
+        });
+        setSegmentVisibility(visibility);
       }
     } catch (error) {
       console.error("Error parsing SEG file:", error);
@@ -37,12 +46,21 @@ export default function App() {
     }
   };
 
+  const handleToggleSegmentVisibility = (segmentNumber: number) => {
+    setSegmentVisibility((prev) => ({
+      ...prev,
+      [segmentNumber]: !prev[segmentNumber],
+    }));
+  };
+
   return (
     <div style={{ display: "flex", height: "100vh", width: "100%" }}>
       <ControlPanel
         onSegUpload={handleSegUpload}
         isLoading={isLoading}
         segStructures={segStructures}
+        segmentVisibility={segmentVisibility}
+        onToggleSegmentVisibility={handleToggleSegmentVisibility}
       />
       <div style={{ flex: 1, padding: "16px" }}>
         <div
@@ -54,7 +72,10 @@ export default function App() {
             boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
           }}
         >
-          <VtkViewer segLabelmaps={segLabelmaps} />
+          <VtkViewer
+            segLabelmaps={segLabelmaps}
+            segmentVisibility={segmentVisibility}
+          />
         </div>
       </div>
     </div>

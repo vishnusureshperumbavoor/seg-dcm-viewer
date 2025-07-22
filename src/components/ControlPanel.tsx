@@ -2,12 +2,16 @@ interface ControlPanelProps {
   onSegUpload: (file: File | null) => void;
   isLoading: boolean;
   segStructures?: any[] | null;
+  segmentVisibility?: Record<number, boolean>;
+  onToggleSegmentVisibility?: (segmentNumber: number) => void;
 }
 
 export function ControlPanel({
   onSegUpload,
   isLoading,
   segStructures,
+  segmentVisibility,
+  onToggleSegmentVisibility,
 }: ControlPanelProps) {
   return (
     <div
@@ -131,6 +135,7 @@ export function ControlPanel({
                     <th style={{ textAlign: "left", padding: "4px" }}>
                       Voxels
                     </th>
+                    <th style={{ width: "32px" }}></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -147,6 +152,72 @@ export function ControlPanel({
                         {s.volume_cc.toFixed(3)}
                       </td>
                       <td style={{ padding: "4px" }}>{s.voxel_count}</td>
+                      <td style={{ padding: "4px", textAlign: "right" }}>
+                        <button
+                          style={{
+                            background: "none",
+                            border: "none",
+                            cursor: "pointer",
+                            padding: 0,
+                            outline: "none",
+                          }}
+                          title={
+                            segmentVisibility?.[s.segment_number] !== false
+                              ? "Hide segment"
+                              : "Show segment"
+                          }
+                          onClick={() =>
+                            onToggleSegmentVisibility &&
+                            onToggleSegmentVisibility(s.segment_number)
+                          }
+                        >
+                          {segmentVisibility?.[s.segment_number] !== false ? (
+                            <svg
+                              width="18"
+                              height="18"
+                              viewBox="0 0 20 20"
+                              fill="none"
+                            >
+                              <path
+                                d="M1.458 10.001C2.733 5.943 6.13 3.333 10 3.333c3.87 0 7.267 2.61 8.542 6.668a.833.833 0 010 .666C17.267 14.057 13.87 16.667 10 16.667c-3.87 0-7.267-2.61-8.542-6.667a.833.833 0 010-.666z"
+                                stroke="#374151"
+                                strokeWidth="1.5"
+                                fill="none"
+                              />
+                              <circle
+                                cx="10"
+                                cy="10"
+                                r="3"
+                                stroke="#374151"
+                                strokeWidth="1.5"
+                                fill="none"
+                              />
+                            </svg>
+                          ) : (
+                            <svg
+                              width="18"
+                              height="18"
+                              viewBox="0 0 20 20"
+                              fill="none"
+                            >
+                              <path
+                                d="M3 3l14 14M1.458 10.001C2.733 5.943 6.13 3.333 10 3.333c1.13 0 2.21.2 3.2.57M18.542 10.667A8.97 8.97 0 0110 16.667c-3.87 0-7.267-2.61-8.542-6.667a.833.833 0 010-.666A8.97 8.97 0 016.8 3.903"
+                                stroke="#374151"
+                                strokeWidth="1.5"
+                                fill="none"
+                              />
+                              <circle
+                                cx="10"
+                                cy="10"
+                                r="3"
+                                stroke="#374151"
+                                strokeWidth="1.5"
+                                fill="none"
+                              />
+                            </svg>
+                          )}
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

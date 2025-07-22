@@ -19,6 +19,7 @@ export interface RawLabelmap {
   slices: number;
   pixelSpacing: number[];
   sliceThickness: number;
+  segmentNumber?: number;
 }
 
 export interface LabelmapData {

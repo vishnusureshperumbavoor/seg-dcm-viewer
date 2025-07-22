@@ -104,6 +104,10 @@ export async function parseSeg(url: string) {
       flatPixels.set(segmentFrame, i * frameSize);
     });
 
+    let segmentNumber = segmentSequence?.[s]?.SegmentNumber;
+    if (segmentNumber === undefined && segmentSequence?.SegmentNumber)
+      segmentNumber = segmentSequence.SegmentNumber;
+
     labelmaps.push({
       pixelData: flatPixels,
       rows,
@@ -111,6 +115,7 @@ export async function parseSeg(url: string) {
       slices: framesPerSegment,
       pixelSpacing,
       sliceThickness,
+      segmentNumber,
     });
   }
 
