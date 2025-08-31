@@ -4,6 +4,7 @@ interface ControlPanelProps {
   segStructures?: any[] | null;
   segmentVisibility?: Record<number, boolean>;
   onToggleSegmentVisibility?: (segmentNumber: number) => void;
+  onExportSTL?: (segmentNumber: number) => void;
 }
 
 export function ControlPanel({
@@ -12,6 +13,7 @@ export function ControlPanel({
   segStructures,
   segmentVisibility,
   onToggleSegmentVisibility,
+  onExportSTL,
 }: ControlPanelProps) {
   return (
     <div
@@ -216,6 +218,40 @@ export function ControlPanel({
                               />
                             </svg>
                           )}
+                        </button>
+                        <button
+                          style={{
+                            background: "none",
+                            border: "none",
+                            cursor: "pointer",
+                            padding: 0,
+                            marginLeft: "8px",
+                            fontSize: "13px",
+                            display: "flex",
+                            alignItems: "center",
+                            textDecoration: "underline",
+                          }}
+                          title="Export as STL"
+                          onClick={() =>
+                            onExportSTL && onExportSTL(s.segment_number)
+                          }
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            viewBox="0 0 20 20"
+                            style={{ marginRight: "4px" }}
+                          >
+                            <path
+                              d="M10 3v10m0 0l-4-4m4 4l4-4M4 17h12"
+                              stroke="#374151"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
                         </button>
                       </td>
                     </tr>

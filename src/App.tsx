@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { parseSeg, extractSegmentationInfo } from "./utils/parse-dicom";
 import { ControlPanel, VtkViewer } from "./components";
 import { RawLabelmap } from "./types";
@@ -11,6 +11,8 @@ export default function App() {
   const [segmentVisibility, setSegmentVisibility] = useState<
     Record<number, boolean>
   >({});
+
+  const vtkViewerRef = useRef<any>(null);
 
   const handleSegUpload = async (file: File | null): Promise<void> => {
     if (!file) return;
@@ -61,6 +63,9 @@ export default function App() {
         segStructures={segStructures}
         segmentVisibility={segmentVisibility}
         onToggleSegmentVisibility={handleToggleSegmentVisibility}
+        onExportSTL={(segmentNumber: number) => {
+          vtkViewerRef.current?.exportSTL(segmentNumber);
+        }}
       />
       <div style={{ flex: 1, padding: "16px" }}>
         <div
@@ -73,6 +78,7 @@ export default function App() {
           }}
         >
           <VtkViewer
+            ref={vtkViewerRef}
             segLabelmaps={segLabelmaps}
             segmentVisibility={segmentVisibility}
           />

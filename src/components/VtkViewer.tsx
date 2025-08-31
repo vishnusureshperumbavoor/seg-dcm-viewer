@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useImperativeHandle, forwardRef } from "react";
 import { polysegServices } from "../services/polyseg-services";
 import "@kitware/vtk.js/Rendering/Profiles/Geometry";
 
@@ -24,21 +24,46 @@ import {
   getNextColor,
   getUniqueSegmentValues,
 } from "../utils";
+import vtkSTLWriter from "@kitware/vtk.js/IO/Geometry/STLWriter";
 
 interface VtkViewerProps {
   segLabelmaps: RawLabelmap[] | null;
   segmentVisibility?: Record<number, boolean>;
 }
 
-export const VtkViewer = ({
-  segLabelmaps,
-  segmentVisibility,
-}: VtkViewerProps) => {
+export const VtkViewer = forwardRef(function VtkViewer(
+  { segLabelmaps, segmentVisibility }: VtkViewerProps,
+  ref
+) {
   const vtkContainerRef = useRef<HTMLDivElement>(null);
 
   const vtkContext = useRef<VtkContextType>({});
 
   const segmentActorsRef = useRef<Record<number, any>>({});
+  const segmentMeshesRef = useRef<Record<number, vtkPolyData>>({});
+
+  const exportSTL = (segmentNumber: number) => {
+    const polyData: vtkPolyData = segmentMeshesRef.current[segmentNumber];
+    if (!polyData) return;
+
+    const stlArrayBuffer = vtkSTLWriter.writeSTL(
+      polyData
+    ) as unknown as ArrayBuffer;
+
+    const blob = new Blob([stlArrayBuffer], {
+      type: "application/octet-stream",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `segment_${segmentNumber}.stl`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  useImperativeHandle(ref, () => ({
+    exportSTL,
+  }));
 
   useEffect(() => {
     if (!vtkContainerRef.current || vtkContext.current.renderer) return;
@@ -160,6 +185,9 @@ export const VtkViewer = ({
 
                 const polyData = vtkPolyData.newInstance();
 
+                segmentMeshesRef.current[labelmap.segmentNumber as number] =
+                  polyData;
+
                 const points = vtkPoints.newInstance();
                 points.setData(surface.points);
                 polyData.setPoints(points);
@@ -265,6 +293,6 @@ export const VtkViewer = ({
       )}
     </div>
   );
-};
+});
 
 export default VtkViewer;
