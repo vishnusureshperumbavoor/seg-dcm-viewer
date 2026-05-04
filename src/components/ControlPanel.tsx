@@ -18,7 +18,7 @@ export function ControlPanel({
   return (
     <div
       style={{
-        width: "380px",
+        width: "480px",
         height: "100vh",
         borderRight: "1px solid #e5e7eb",
         backgroundColor: "#f9fafb",
