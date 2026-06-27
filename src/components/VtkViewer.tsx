@@ -70,7 +70,7 @@ export const VtkViewer = forwardRef(function VtkViewer(
 
     const renderWindow = vtkRenderWindow.newInstance();
     const renderer = vtkRenderer.newInstance();
-    renderer.setBackground(0.941, 0.949, 0.961);
+    renderer.setBackground(0.039, 0.071, 0.129);
 
     renderWindow.addRenderer(renderer);
 
@@ -270,7 +270,7 @@ export const VtkViewer = forwardRef(function VtkViewer(
             height: "100%",
             width: "100%",
             textAlign: "center",
-            color: "#6b7280",
+            color: "#9ca3af",
             padding: "16px",
           }}
         >
@@ -279,7 +279,7 @@ export const VtkViewer = forwardRef(function VtkViewer(
               style={{
                 fontSize: "18px",
                 fontWeight: "500",
-                color: "#374151",
+                color: "#f3f4f6",
                 margin: "0 0 8px 0",
               }}
             >

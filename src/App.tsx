@@ -56,7 +56,14 @@ export default function App() {
   };
 
   return (
-    <div style={{ display: "flex", height: "100vh", width: "100%" }}>
+    <div
+      style={{
+        display: "flex",
+        height: "100vh",
+        width: "100%",
+        backgroundColor: "#0b1220",
+      }}
+    >
       <ControlPanel
         onSegUpload={handleSegUpload}
         isLoading={isLoading}
@@ -67,14 +74,15 @@ export default function App() {
           vtkViewerRef.current?.exportSTL(segmentNumber);
         }}
       />
-      <div style={{ flex: 1, padding: "16px" }}>
+      <div style={{ flex: 1, padding: "16px", backgroundColor: "#111827" }}>
         <div
           style={{
             height: "100%",
             width: "100%",
-            backgroundColor: "white",
+            backgroundColor: "#0f172a",
             borderRadius: "8px",
-            boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
+            border: "1px solid #1f2937",
+            boxShadow: "0 12px 24px rgba(0, 0, 0, 0.35)",
           }}
         >
           <VtkViewer
