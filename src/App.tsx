@@ -70,7 +70,7 @@ export default function App() {
                 />
               </svg>
             </div>
-            <h1>DICOM SEG Viewer</h1>
+            <h1>VSP VIEWER</h1>
           </div>
           <div className={`status-pill ${isLoading ? "loading" : "ready"}`}>
             <span className="status-dot" />

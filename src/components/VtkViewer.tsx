@@ -70,7 +70,7 @@ export const VtkViewer = forwardRef(function VtkViewer(
 
     const renderWindow = vtkRenderWindow.newInstance();
     const renderer = vtkRenderer.newInstance();
-    renderer.setBackground(0.039, 0.071, 0.129);
+    renderer.setBackground(0.06, 0.06, 0.06);
 
     renderWindow.addRenderer(renderer);
 
