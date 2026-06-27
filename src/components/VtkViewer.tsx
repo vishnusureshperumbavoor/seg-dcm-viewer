@@ -257,37 +257,12 @@ export const VtkViewer = forwardRef(function VtkViewer(
   }, [segmentVisibility]);
 
   return (
-    <div
-      style={{ height: "100%", width: "100%", position: "relative" }}
-      ref={vtkContainerRef}
-    >
+    <div className="vtk-root" ref={vtkContainerRef}>
       {!segLabelmaps?.length && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            height: "100%",
-            width: "100%",
-            textAlign: "center",
-            color: "#9ca3af",
-            padding: "16px",
-          }}
-        >
+        <div className="viewer-empty-state">
           <div>
-            <h3
-              style={{
-                fontSize: "18px",
-                fontWeight: "500",
-                color: "#f3f4f6",
-                margin: "0 0 8px 0",
-              }}
-            >
-              3D Segmentation Viewer
-            </h3>
-            <p style={{ margin: "4px 0" }}>
-              Upload a DICOM-SEG file to visualize segmentations in 3D.
-            </p>
+            <h3>3D Segmentation Viewer</h3>
+            <p>Upload a DICOM SEG file to visualize segmentations in 3D.</p>
           </div>
         </div>
       )}

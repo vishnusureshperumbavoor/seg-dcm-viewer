@@ -56,42 +56,51 @@ export default function App() {
   };
 
   return (
-    <div
-      style={{
-        display: "flex",
-        height: "100vh",
-        width: "100%",
-        backgroundColor: "#0b1220",
-      }}
-    >
-      <ControlPanel
-        onSegUpload={handleSegUpload}
-        isLoading={isLoading}
-        segStructures={segStructures}
-        segmentVisibility={segmentVisibility}
-        onToggleSegmentVisibility={handleToggleSegmentVisibility}
-        onExportSTL={(segmentNumber: number) => {
-          vtkViewerRef.current?.exportSTL(segmentNumber);
-        }}
-      />
-      <div style={{ flex: 1, padding: "16px", backgroundColor: "#111827" }}>
-        <div
-          style={{
-            height: "100%",
-            width: "100%",
-            backgroundColor: "#0f172a",
-            borderRadius: "8px",
-            border: "1px solid #1f2937",
-            boxShadow: "0 12px 24px rgba(0, 0, 0, 0.35)",
-          }}
-        >
-          <VtkViewer
-            ref={vtkViewerRef}
-            segLabelmaps={segLabelmaps}
-            segmentVisibility={segmentVisibility}
-          />
+    <div className="app-shell">
+      <nav className="top-nav">
+        <div className="top-nav-inner">
+          <div className="top-nav-brand">
+            <div className="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.8"
+                  d="M4 7h16M4 12h16M4 17h16"
+                />
+              </svg>
+            </div>
+            <h1>DICOM SEG Viewer</h1>
+          </div>
+          <div className={`status-pill ${isLoading ? "loading" : "ready"}`}>
+            <span className="status-dot" />
+            {isLoading ? "Processing SEG" : "Viewer Ready"}
+          </div>
         </div>
-      </div>
+      </nav>
+
+      <main className="main-layout">
+        <ControlPanel
+          onSegUpload={handleSegUpload}
+          isLoading={isLoading}
+          segStructures={segStructures}
+          segmentVisibility={segmentVisibility}
+          onToggleSegmentVisibility={handleToggleSegmentVisibility}
+          onExportSTL={(segmentNumber: number) => {
+            vtkViewerRef.current?.exportSTL(segmentNumber);
+          }}
+        />
+
+        <section className="viewer-panel">
+          <div className="viewer-card">
+            <VtkViewer
+              ref={vtkViewerRef}
+              segLabelmaps={segLabelmaps}
+              segmentVisibility={segmentVisibility}
+            />
+          </div>
+        </section>
+      </main>
     </div>
   );
 }
