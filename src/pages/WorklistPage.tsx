@@ -28,7 +28,7 @@ export default function WorklistPage() {
     <div className="app-shell">
       <nav className="top-nav">
         <div className="top-nav-inner">
-          <div className="top-nav-brand">
+          <a href="/" className="top-nav-brand">
             <div className="brand-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                 <path
@@ -40,7 +40,7 @@ export default function WorklistPage() {
               </svg>
             </div>
             <h1>VSP WORKLIST</h1>
-          </div>
+          </a>
           <div className={`status-pill ${loading ? "loading" : "ready"}`}>
             <span className="status-dot" />
             {loading ? "Loading Studies" : "Ready"}
