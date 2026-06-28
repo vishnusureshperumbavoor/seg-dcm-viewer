@@ -1,73 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
 import { CornerstoneViewport } from "../components";
-import {
-  DEFAULT_WADO_BASE,
-  fetchStudyInstances,
-} from "../services/dicomweb-service";
-
-const getStudyInstanceUidFromUrl = () => {
-  const query = new URLSearchParams(window.location.search);
-  const value = query.get("StudyInstanceUIDs") || "";
-  return value.split(",")[0].trim();
-};
+import { useStudyImages } from "../hooks";
 
 export default function ViewerPage() {
-  const studyInstanceUid = useMemo(() => getStudyInstanceUidFromUrl(), []);
-
-  const [imageIds, setImageIds] = useState<string[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!studyInstanceUid) {
-      setError("StudyInstanceUIDs is missing in URL.");
-      return;
-    }
-
-    let isCancelled = false;
-
-    const loadStudy = async () => {
-      setLoading(true);
-      setError(null);
-
-      try {
-        const instances = await fetchStudyInstances(
-          DEFAULT_WADO_BASE,
-          studyInstanceUid,
-        );
-
-        if (isCancelled) {
-          return;
-        }
-
-        const ids = instances.map((instance) => instance.imageId);
-        setImageIds(ids);
-
-        if (ids.length === 0) {
-          setError("No displayable instances found for the selected study.");
-        }
-      } catch (loadError) {
-        if (!isCancelled) {
-          setError(
-            loadError instanceof Error
-              ? loadError.message
-              : "Failed to load study images.",
-          );
-          setImageIds([]);
-        }
-      } finally {
-        if (!isCancelled) {
-          setLoading(false);
-        }
-      }
-    };
-
-    void loadStudy();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [studyInstanceUid]);
+  const { imageIds, loading, error } = useStudyImages();
 
   return (
     <div className="app-shell">

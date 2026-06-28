@@ -1,46 +1,21 @@
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { WorklistSearchForm, WorklistTable } from "../components/worklist";
-import { DEFAULT_QIDO_BASE, fetchStudies } from "../services/qido-service";
-import { QidoStudy } from "../types/worklist";
+import { useWorklist } from "../hooks";
 
 export default function WorklistPage() {
-  const [qidoBaseUrl, setQidoBaseUrl] = useState(DEFAULT_QIDO_BASE);
-  const [patientName, setPatientName] = useState("");
-  const [patientId, setPatientId] = useState("");
-  const [limit, setLimit] = useState("25");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [studies, setStudies] = useState<QidoStudy[]>([]);
-  const hasAutoSearched = useRef(false);
-
-  const performSearch = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const data = await fetchStudies(qidoBaseUrl, {
-        patientName,
-        patientId,
-        limit,
-      });
-      console.log("Worklist data",data);
-      setStudies(data);
-    } catch (searchError) {
-      setStudies([]);
-      setError(
-        searchError instanceof Error
-          ? searchError.message
-          : "Failed to load worklist.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [limit, patientId, patientName, qidoBaseUrl]);
-
-  const handleSearch = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    await performSearch();
-  };
+  const {
+    qidoBaseUrl,
+    setQidoBaseUrl,
+    patientName,
+    setPatientName,
+    patientId,
+    setPatientId,
+    limit,
+    setLimit,
+    loading,
+    error,
+    studies,
+    handleSearchSubmit,
+  } = useWorklist();
 
   const handleStudyClick = (studyInstanceUid: string) => {
     const query = new URLSearchParams({
@@ -48,14 +23,6 @@ export default function WorklistPage() {
     });
     window.location.href = `/?${query.toString()}`;
   };
-
-  useEffect(() => {
-    if (hasAutoSearched.current) {
-      return;
-    }
-    hasAutoSearched.current = true;
-    void performSearch();
-  }, [performSearch]);
 
   return (
     <div className="app-shell">
@@ -84,9 +51,7 @@ export default function WorklistPage() {
       <main className="worklist-layout">
         <section className="panel-card">
           <h2>Search</h2>
-          <p>
-            Query studies with QIDO-RS. Viewer routes are reserved for later.
-          </p>
+          <p>Query studies with QIDO-RS. Viewer routes are reserved for later.</p>
           <WorklistSearchForm
             qidoBaseUrl={qidoBaseUrl}
             patientName={patientName}
@@ -97,7 +62,7 @@ export default function WorklistPage() {
             onPatientNameChange={setPatientName}
             onPatientIdChange={setPatientId}
             onLimitChange={setLimit}
-            onSubmit={handleSearch}
+            onSubmit={handleSearchSubmit}
           />
           {error ? <p className="worklist-error">{error}</p> : null}
         </section>
