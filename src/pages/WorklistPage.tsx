@@ -1,5 +1,6 @@
 import { WorklistSearchForm, WorklistTable } from "../components/worklist";
 import { useWorklist } from "../hooks";
+import { Logo } from "../components";
 
 export default function WorklistPage() {
   const {
@@ -30,16 +31,9 @@ export default function WorklistPage() {
         <div className="top-nav-inner">
           <a href="/" className="top-nav-brand">
             <div className="brand-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="1.8"
-                  d="M4 7h16M4 12h16M4 17h16"
-                />
-              </svg>
+              <Logo />
             </div>
-            <h1>VSP WORKLIST</h1>
+            <h1>VSP Worklist</h1>
           </a>
           <div className={`status-pill ${loading ? "loading" : "ready"}`}>
             <span className="status-dot" />

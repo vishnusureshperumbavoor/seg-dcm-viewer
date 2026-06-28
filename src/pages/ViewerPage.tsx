@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CornerstoneViewport, SeriesThumbnail } from "../components";
+import { CornerstoneViewport, SeriesThumbnail, Logo } from "../components";
 import { useStudyImages } from "../hooks";
 
 export default function ViewerPage() {
@@ -59,16 +59,8 @@ export default function ViewerPage() {
         <div className="top-nav-inner">
           <a href="/" className="top-nav-brand">
             <div className="brand-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="1.8"
-                  d="M4 7h16M4 12h16M4 17h16"
-                />
-              </svg>
+              <Logo />
             </div>
-            <h1>VSP VIEWER</h1>
           </a>
           <div className={`status-pill ${loading ? "loading" : "ready"}`}>
             <span className="status-dot" />
