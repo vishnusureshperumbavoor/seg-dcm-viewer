@@ -345,3 +345,69 @@ body {
     height: 62vh;
   }
 }
+
+.worklist-layout {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+  min-height: calc(100vh - 68px);
+  display: grid;
+  grid-template-columns: minmax(340px, 420px) 1fr;
+  gap: 20px;
+}
+
+.worklist-form {
+  margin-top: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.worklist-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #cfcfcf;
+}
+
+.worklist-form input {
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid #353535;
+  background: #0f0f0f;
+  color: #efefef;
+  padding: 0 10px;
+}
+
+.worklist-form input:focus {
+  outline: 1px solid rgba(91, 91, 255, 0.5);
+  border-color: rgba(91, 91, 255, 0.6);
+}
+
+.worklist-btn {
+  justify-content: center;
+  width: 100%;
+}
+
+.worklist-error {
+  margin-top: 10px;
+  color: #fda4af;
+  font-size: 0.82rem;
+}
+
+.worklist-results {
+  min-height: 0;
+}
+
+.worklist-results .table-shell {
+  max-height: calc(100vh - 190px);
+}
+
+@media (max-width: 1100px) {
+  .worklist-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .worklist-results .table-shell {
+    max-height: 50vh;
+  }
+}
