@@ -46,7 +46,8 @@ body {
 }
 
 .top-nav-inner {
-  max-width: 1400px;
+  width: min(98vw, 1800px);
+  max-width: 1800px;
   height: 68px;
   margin: 0 auto;
   padding: 0 20px;
@@ -347,12 +348,13 @@ body {
 }
 
 .worklist-layout {
-  max-width: 1400px;
+  width: min(98vw, 1800px);
+  max-width: 1800px;
   margin: 0 auto;
   padding: 20px;
   min-height: calc(100vh - 68px);
   display: grid;
-  grid-template-columns: minmax(340px, 420px) 1fr;
+  grid-template-columns: minmax(300px, 300px) minmax(0, 1fr);
   gap: 20px;
 }
 
