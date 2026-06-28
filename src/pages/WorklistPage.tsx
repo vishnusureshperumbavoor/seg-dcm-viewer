@@ -23,6 +23,7 @@ export default function WorklistPage() {
         patientId,
         limit,
       });
+      console.log("Worklist data",data);
       setStudies(data);
     } catch (searchError) {
       setStudies([]);
@@ -45,7 +46,7 @@ export default function WorklistPage() {
     const query = new URLSearchParams({
       StudyInstanceUIDs: studyInstanceUid,
     });
-    window.location.href = `/studyid?${query.toString()}`;
+    window.location.href = `/?${query.toString()}`;
   };
 
   useEffect(() => {

@@ -1,59 +1,73 @@
-import { useRef, useState } from "react";
-import { ControlPanel, VtkViewer } from "../components";
-import { parseSeg, extractSegmentationInfo } from "../utils/parse-dicom";
-import { readFilesAsDataURL } from "../utils";
-import { RawLabelmap } from "../types";
+import { useEffect, useMemo, useState } from "react";
+import { CornerstoneViewport } from "../components";
+import {
+  DEFAULT_WADO_BASE,
+  fetchStudyInstances,
+} from "../services/dicomweb-service";
+
+const getStudyInstanceUidFromUrl = () => {
+  const query = new URLSearchParams(window.location.search);
+  const value = query.get("StudyInstanceUIDs") || "";
+  return value.split(",")[0].trim();
+};
 
 export default function ViewerPage() {
-  const [segLabelmaps, setSegLabelmaps] = useState<RawLabelmap[] | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [segStructures, setSegStructures] = useState<any[] | null>(null);
-  const [segmentVisibility, setSegmentVisibility] = useState<
-    Record<number, boolean>
-  >({});
+  const studyInstanceUid = useMemo(() => getStudyInstanceUidFromUrl(), []);
 
-  const vtkViewerRef = useRef<any>(null);
+  const [imageIds, setImageIds] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSegUpload = async (file: File | null): Promise<void> => {
-    if (!file) return;
-    setIsLoading(true);
-    setSegLabelmaps(null);
-    setSegStructures(null);
-    setSegmentVisibility({});
-
-    try {
-      const dataUrls: string[] = await readFilesAsDataURL([file]);
-      const labelmaps: RawLabelmap[] = await parseSeg(dataUrls[0]);
-      setSegLabelmaps(labelmaps);
-
-      const dataset = (window as any).lastParsedSegDataset;
-      if (dataset && labelmaps) {
-        const structures = extractSegmentationInfo(dataset, labelmaps);
-        setSegStructures(structures);
-        const visibility: Record<number, boolean> = {};
-        structures.forEach((structure: any) => {
-          visibility[structure.segment_number] = true;
-        });
-        setSegmentVisibility(visibility);
-      }
-    } catch (error) {
-      console.error("Error parsing SEG file:", error);
-      alert(
-        `Could not parse the provided SEG file. ${
-          error instanceof Error ? error.message : ""
-        }`
-      );
-    } finally {
-      setIsLoading(false);
+  useEffect(() => {
+    if (!studyInstanceUid) {
+      setError("StudyInstanceUIDs is missing in URL.");
+      return;
     }
-  };
 
-  const handleToggleSegmentVisibility = (segmentNumber: number) => {
-    setSegmentVisibility((previous) => ({
-      ...previous,
-      [segmentNumber]: !previous[segmentNumber],
-    }));
-  };
+    let isCancelled = false;
+
+    const loadStudy = async () => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const instances = await fetchStudyInstances(
+          DEFAULT_WADO_BASE,
+          studyInstanceUid,
+        );
+
+        if (isCancelled) {
+          return;
+        }
+
+        const ids = instances.map((instance) => instance.imageId);
+        setImageIds(ids);
+
+        if (ids.length === 0) {
+          setError("No displayable instances found for the selected study.");
+        }
+      } catch (loadError) {
+        if (!isCancelled) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "Failed to load study images.",
+          );
+          setImageIds([]);
+        }
+      } finally {
+        if (!isCancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadStudy();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [studyInstanceUid]);
 
   return (
     <div className="app-shell">
@@ -72,32 +86,33 @@ export default function ViewerPage() {
             </div>
             <h1>VSP VIEWER</h1>
           </div>
-          <div className={`status-pill ${isLoading ? "loading" : "ready"}`}>
+          <div className={`status-pill ${loading ? "loading" : "ready"}`}>
             <span className="status-dot" />
-            {isLoading ? "Processing SEG" : "Viewer Ready"}
+            {loading ? "Loading Study" : "Viewer Ready"}
           </div>
         </div>
       </nav>
 
-      <main className="main-layout">
-        <ControlPanel
-          onSegUpload={handleSegUpload}
-          isLoading={isLoading}
-          segStructures={segStructures}
-          segmentVisibility={segmentVisibility}
-          onToggleSegmentVisibility={handleToggleSegmentVisibility}
-          onExportSTL={(segmentNumber: number) => {
-            vtkViewerRef.current?.exportSTL(segmentNumber);
-          }}
-        />
-
+      <main className="viewer-only-layout">
         <section className="viewer-panel">
           <div className="viewer-card">
-            <VtkViewer
-              ref={vtkViewerRef}
-              segLabelmaps={segLabelmaps}
-              segmentVisibility={segmentVisibility}
-            />
+            {error ? (
+              <div className="viewer-empty-state">
+                <div>
+                  <h3>Unable to Load Study</h3>
+                  <p>{error}</p>
+                </div>
+              </div>
+            ) : imageIds.length === 0 ? (
+              <div className="viewer-empty-state">
+                <div>
+                  <h3>Preparing Viewer</h3>
+                  <p>Loading study metadata and image stack.</p>
+                </div>
+              </div>
+            ) : (
+              <CornerstoneViewport imageIds={imageIds} />
+            )}
           </div>
         </section>
       </main>

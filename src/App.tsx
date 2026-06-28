@@ -1,18 +1,22 @@
 import { ViewerPage, WorklistPage } from "./pages";
 
-const WORKLIST_PATH = "/";
-const VIEWER_PATHS = ["/patientid", "/studyid", "/seriesid", "/instanceid"];
+const ROOT_PATH = "/";
+const LEGACY_VIEWER_PATHS = ["/patientid", "/studyid", "/seriesid", "/instanceid"];
 
 const getCurrentPath = () => window.location.pathname.toLowerCase();
+const hasStudyQueryParam = () => {
+  const params = new URLSearchParams(window.location.search);
+  return Boolean(params.get("StudyInstanceUIDs"));
+};
 
 export default function App() {
   const path = getCurrentPath();
 
-  if (path === WORKLIST_PATH) {
-    return <WorklistPage />;
+  if (path === ROOT_PATH) {
+    return hasStudyQueryParam() ? <ViewerPage /> : <WorklistPage />;
   }
 
-  if (VIEWER_PATHS.includes(path)) {
+  if (LEGACY_VIEWER_PATHS.includes(path)) {
     return <ViewerPage />;
   }
 

@@ -46,11 +46,17 @@ A high-performance, web-based 3D viewer for DICOM Segmentation (SEG) files. This
 
 ### Running Locally
 
-1. **Start the development server:**
+1. **Start a local Orthanc server (DICOMweb backend):**
+   ```bash
+   docker run --rm -p 8042:8042 -p 4242:4242 jodogne/orthanc-plugins
+   ```
+
+2. **Start the development server:**
    ```bash
    npm start
    ```
-2. Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+3. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## 📖 Usage
 

@@ -1,7 +1,6 @@
 import { QidoStudy, WorklistQuery } from "../types/worklist";
 
-export const DEFAULT_QIDO_BASE =
-  "https://d14fa38qiwhyfd.cloudfront.net/dicomweb";
+export const DEFAULT_QIDO_BASE = "/dicom-web";
 
 const formatPersonName = (value: unknown): string => {
   if (!value) {
