@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { WorklistSearchForm, WorklistTable } from "../components/worklist";
 import { DEFAULT_QIDO_BASE, fetchStudies } from "../services/qido-service";
 import { QidoStudy } from "../types/worklist";
@@ -11,9 +11,9 @@ export default function WorklistPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [studies, setStudies] = useState<QidoStudy[]>([]);
+  const hasAutoSearched = useRef(false);
 
-  const handleSearch = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const performSearch = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -23,19 +23,31 @@ export default function WorklistPage() {
         patientId,
         limit,
       });
-      console.log("vsp data",data);
       setStudies(data);
     } catch (searchError) {
       setStudies([]);
       setError(
         searchError instanceof Error
           ? searchError.message
-          : "Failed to load worklist."
+          : "Failed to load worklist.",
       );
     } finally {
       setLoading(false);
     }
+  }, [limit, patientId, patientName, qidoBaseUrl]);
+
+  const handleSearch = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await performSearch();
   };
+
+  useEffect(() => {
+    if (hasAutoSearched.current) {
+      return;
+    }
+    hasAutoSearched.current = true;
+    void performSearch();
+  }, [performSearch]);
 
   return (
     <div className="app-shell">
@@ -64,7 +76,9 @@ export default function WorklistPage() {
       <main className="worklist-layout">
         <section className="panel-card">
           <h2>Search</h2>
-          <p>Query studies with QIDO-RS. Viewer routes are reserved for later.</p>
+          <p>
+            Query studies with QIDO-RS. Viewer routes are reserved for later.
+          </p>
           <WorklistSearchForm
             qidoBaseUrl={qidoBaseUrl}
             patientName={patientName}
