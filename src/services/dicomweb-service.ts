@@ -113,6 +113,10 @@ export const fetchStudyInstances = async (
 
       registerWadorsMetadata(imageId, instance);
 
+      const seriesDescription = getTagValue(instance, "0008103E");
+      const modality = getTagValue(instance, "00080060");
+      const seriesNumber = getTagValue(instance, "00200011");
+
       return {
         studyInstanceUid,
         seriesInstanceUid,
@@ -121,6 +125,9 @@ export const fetchStudyInstances = async (
         numberOfFrames,
         instanceNumber: getInstanceNumber(instance),
         imageId,
+        seriesDescription,
+        modality,
+        seriesNumber,
       } as DicomWebInstance;
     })
     .filter((instance): instance is DicomWebInstance => instance !== null)

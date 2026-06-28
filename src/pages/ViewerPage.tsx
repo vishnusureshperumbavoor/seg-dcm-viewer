@@ -1,8 +1,57 @@
-import { CornerstoneViewport } from "../components";
+import { useEffect, useMemo, useState } from "react";
+import { CornerstoneViewport, SeriesThumbnail } from "../components";
 import { useStudyImages } from "../hooks";
 
 export default function ViewerPage() {
-  const { imageIds, loading, error } = useStudyImages();
+  const { imageIds, instances, loading, error } = useStudyImages();
+
+  const seriesMap = useMemo(() => {
+    const map = new Map<string, typeof instances>();
+    instances.forEach((instance) => {
+      const seriesUid = instance.seriesInstanceUid;
+      if (!map.has(seriesUid)) {
+        map.set(seriesUid, []);
+      }
+      map.get(seriesUid)!.push(instance);
+    });
+    return map;
+  }, [instances]);
+
+  const seriesList = useMemo(() => {
+    return Array.from(seriesMap.entries()).map(([seriesUid, seriesInstances]) => {
+      const sortedInstances = [...seriesInstances].sort(
+        (a, b) => a.instanceNumber - b.instanceNumber
+      );
+      const middleIndex = Math.floor(sortedInstances.length / 2);
+      const thumbnailInstance = sortedInstances[middleIndex];
+
+      return {
+        seriesUid,
+        instances: sortedInstances,
+        thumbnailImageId: thumbnailInstance.imageId,
+        seriesDescription:
+          thumbnailInstance.seriesDescription ||
+          `Series ${thumbnailInstance.seriesNumber || ""}`,
+        modality: thumbnailInstance.modality || "OT",
+        instanceCount: sortedInstances.length,
+      };
+    });
+  }, [seriesMap]);
+
+  const [selectedSeriesUid, setSelectedSeriesUid] = useState<string | null>(null);
+
+  // Set default selected series once seriesList is loaded
+  useEffect(() => {
+    if (seriesList.length > 0 && !selectedSeriesUid) {
+      setSelectedSeriesUid(seriesList[0].seriesUid);
+    }
+  }, [seriesList, selectedSeriesUid]);
+
+  const activeImageIds = useMemo(() => {
+    if (!selectedSeriesUid) return [];
+    const activeSeries = seriesList.find((s) => s.seriesUid === selectedSeriesUid);
+    return activeSeries ? activeSeries.instances.map((i) => i.imageId) : [];
+  }, [selectedSeriesUid, seriesList]);
 
   return (
     <div className="app-shell">
@@ -28,7 +77,33 @@ export default function ViewerPage() {
         </div>
       </nav>
 
-      <main className="viewer-only-layout">
+      <main className="viewer-layout">
+        {seriesList.length > 0 && (
+          <aside className="viewer-sidebar">
+            <h2>Series ({seriesList.length})</h2>
+            <div className="series-list">
+              {seriesList.map((series) => (
+                <button
+                  key={series.seriesUid}
+                  className={`series-card ${
+                    selectedSeriesUid === series.seriesUid ? "active" : ""
+                  }`}
+                  onClick={() => setSelectedSeriesUid(series.seriesUid)}
+                >
+                  <SeriesThumbnail imageId={series.thumbnailImageId} />
+                  <div className="series-info">
+                    <span className="series-modality">{series.modality}</span>
+                    <span className="series-desc" title={series.seriesDescription}>
+                      {series.seriesDescription}
+                    </span>
+                    <span className="series-count">{series.instanceCount} images</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </aside>
+        )}
+
         <section className="viewer-panel">
           <div className="viewer-card">
             {error ? (
@@ -38,7 +113,7 @@ export default function ViewerPage() {
                   <p>{error}</p>
                 </div>
               </div>
-            ) : imageIds.length === 0 ? (
+            ) : activeImageIds.length === 0 ? (
               <div className="viewer-empty-state">
                 <div>
                   <h3>Preparing Viewer</h3>
@@ -46,7 +121,7 @@ export default function ViewerPage() {
                 </div>
               </div>
             ) : (
-              <CornerstoneViewport imageIds={imageIds} />
+              <CornerstoneViewport imageIds={activeImageIds} />
             )}
           </div>
         </section>
@@ -54,3 +129,4 @@ export default function ViewerPage() {
     </div>
   );
 }
+

@@ -4,6 +4,7 @@ import {
   fetchStudyInstances,
 } from "../services/dicomweb-service";
 import { mapInstancesToImageIds } from "../mappers/study-mapper";
+import { DicomWebInstance } from "../types/dicomweb";
 
 const getStudyInstanceUidFromUrl = () => {
   const query = new URLSearchParams(window.location.search);
@@ -15,6 +16,7 @@ export const useStudyImages = () => {
   const studyInstanceUid = useMemo(() => getStudyInstanceUidFromUrl(), []);
 
   const [imageIds, setImageIds] = useState<string[]>([]);
+  const [instances, setInstances] = useState<DicomWebInstance[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,6 +41,7 @@ export const useStudyImages = () => {
 
         const ids = mapInstancesToImageIds(instances);
         setImageIds(ids);
+        setInstances(instances);
 
         if (ids.length === 0) {
           setError("No displayable instances found for the selected study.");
@@ -51,6 +54,7 @@ export const useStudyImages = () => {
               : "Failed to load study images."
           );
           setImageIds([]);
+          setInstances([]);
         }
       } finally {
         if (!isCancelled) {
@@ -68,6 +72,7 @@ export const useStudyImages = () => {
 
   return {
     imageIds,
+    instances,
     loading,
     error,
   };

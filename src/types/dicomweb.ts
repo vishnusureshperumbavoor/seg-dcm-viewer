@@ -6,4 +6,7 @@ export type DicomWebInstance = {
   instanceNumber: number;
   numberOfFrames: number;
   imageId: string;
+  seriesDescription?: string;
+  modality?: string;
+  seriesNumber?: string;
 };
