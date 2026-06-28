@@ -20,9 +20,23 @@ export default function CornerstoneViewport({ imageIds }: CornerstoneViewportPro
     }
 
     initCornerstone();
-    enableCornerstoneViewport(element, imageIds);
+
+    let isCancelled = false;
+
+    const setupViewport = async () => {
+      try {
+        await enableCornerstoneViewport(element, imageIds);
+      } catch (error) {
+        if (!isCancelled) {
+          console.error("Failed to load initial image:", error);
+        }
+      }
+    };
+
+    void setupViewport();
 
     return () => {
+      isCancelled = true;
       disableCornerstoneViewport(element);
     };
   }, [imageIds]);
