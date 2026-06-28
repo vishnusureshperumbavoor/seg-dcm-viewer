@@ -58,6 +58,19 @@ A high-performance, web-based 3D viewer for DICOM Segmentation (SEG) files. This
 
 3. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+### 📤 Uploading Data to Orthanc
+
+To search and view DICOM studies in the viewer, you need to populate your local Orthanc instance:
+
+1. **Open Orthanc Explorer 2**:
+   Navigate to [http://localhost:8042/ui/app/index.html](http://localhost:8042/ui/app/index.html) (or click **Open Orthanc Explorer 2** from the default page at [http://localhost:8042](http://localhost:8042)).
+2. **Upload Files**:
+   * Click the **Upload** option in the sidebar/top menu.
+   * Drag and drop your DICOM `.dcm` files (or select a directory containing the slice series).
+   * Click **Start Upload** to load them into the database.
+3. **Verify**:
+   Once uploaded, return to the VSP Worklist page to search for and view the study.
+
 ## 📖 Usage
 
 1. **Upload**: Drag and drop or select a `.dcm` (DICOM SEG) file using the sidebar.
