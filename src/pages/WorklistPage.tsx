@@ -23,6 +23,7 @@ export default function WorklistPage() {
         patientId,
         limit,
       });
+      console.log("vsp data",data);
       setStudies(data);
     } catch (searchError) {
       setStudies([]);
