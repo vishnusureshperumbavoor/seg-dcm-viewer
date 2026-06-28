@@ -592,3 +592,59 @@ body {
     flex-shrink: 0;
   }
 }
+
+/* Patient Header Info styles */
+.patient-header-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(20, 20, 20, 0.7);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px 16px;
+  max-width: 700px;
+  margin: 0 16px;
+}
+
+.patient-detail-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.patient-detail-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #777777;
+  letter-spacing: 0.08em;
+  margin-bottom: 2px;
+}
+
+.patient-detail-value {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.patient-detail-value.name {
+  color: #fff;
+  font-weight: 700;
+  max-width: 180px;
+}
+
+.patient-detail-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .patient-header-info {
+    display: none; /* Hide patient details on narrow screens to prevent overlap */
+  }
+}

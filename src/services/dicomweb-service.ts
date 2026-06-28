@@ -10,8 +10,20 @@ const INSTANCE_NUMBER_TAG = "00200013";
 const NUMBER_OF_FRAMES_TAG = "00280008";
 
 const getTagValue = (dataset: Record<string, any>, tag: string): string => {
-  const value = dataset[tag]?.Value?.[0];
-  return value ? String(value) : "";
+  const element = dataset[tag];
+  const value = element?.Value?.[0];
+  if (!value) return "";
+
+  if (element?.vr === "PN" || typeof value === "object") {
+    const pn = value as {
+      Alphabetic?: string;
+      Ideographic?: string;
+      Phonetic?: string;
+    };
+    return pn.Alphabetic || pn.Ideographic || pn.Phonetic || "";
+  }
+
+  return String(value);
 };
 
 const hasImagePixelModule = (dataset: Record<string, any>): boolean => {
@@ -116,6 +128,10 @@ export const fetchStudyInstances = async (
       const seriesDescription = getTagValue(instance, "0008103E");
       const modality = getTagValue(instance, "00080060");
       const seriesNumber = getTagValue(instance, "00200011");
+      const patientName = getTagValue(instance, "00100010");
+      const patientId = getTagValue(instance, "00100020");
+      const patientBirthDate = getTagValue(instance, "00100030");
+      const patientSex = getTagValue(instance, "00100040");
 
       return {
         studyInstanceUid,
@@ -128,6 +144,10 @@ export const fetchStudyInstances = async (
         seriesDescription,
         modality,
         seriesNumber,
+        patientName,
+        patientId,
+        patientBirthDate,
+        patientSex,
       } as DicomWebInstance;
     })
     .filter((instance): instance is DicomWebInstance => instance !== null)

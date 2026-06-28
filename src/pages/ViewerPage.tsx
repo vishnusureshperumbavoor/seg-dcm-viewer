@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CornerstoneViewport, SeriesThumbnail, Logo } from "../components";
+import { CornerstoneViewport, SeriesThumbnail, Logo, PatientHeaderInfo } from "../components";
 import { useStudyImages } from "../hooks";
 
 export default function ViewerPage() {
@@ -53,6 +53,17 @@ export default function ViewerPage() {
     return activeSeries ? activeSeries.instances.map((i) => i.imageId) : [];
   }, [selectedSeriesUid, seriesList]);
 
+  const patientDetails = useMemo(() => {
+    if (instances.length === 0) return undefined;
+    const first = instances[0];
+    return {
+      patientName: first.patientName,
+      patientId: first.patientId,
+      patientBirthDate: first.patientBirthDate,
+      patientSex: first.patientSex,
+    };
+  }, [instances]);
+
   return (
     <div className="app-shell">
       <nav className="top-nav">
@@ -62,6 +73,16 @@ export default function ViewerPage() {
               <Logo />
             </div>
           </a>
+
+          {patientDetails && (
+            <PatientHeaderInfo
+              patientName={patientDetails.patientName}
+              patientId={patientDetails.patientId}
+              patientBirthDate={patientDetails.patientBirthDate}
+              patientSex={patientDetails.patientSex}
+            />
+          )}
+
           <div className={`status-pill ${loading ? "loading" : "ready"}`}>
             <span className="status-dot" />
             {loading ? "Loading Study" : "Viewer Ready"}

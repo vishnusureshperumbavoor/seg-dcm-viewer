@@ -22,6 +22,7 @@ export const useWorklist = () => {
         patientId,
         limit,
       });
+      console.log("Worklist data", data)
       setStudies(data);
     } catch (searchError) {
       setStudies([]);

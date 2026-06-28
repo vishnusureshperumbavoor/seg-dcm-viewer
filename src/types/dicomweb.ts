@@ -9,4 +9,8 @@ export type DicomWebInstance = {
   seriesDescription?: string;
   modality?: string;
   seriesNumber?: string;
+  patientName?: string;
+  patientId?: string;
+  patientBirthDate?: string;
+  patientSex?: string;
 };
