@@ -41,6 +41,13 @@ export default function WorklistPage() {
     await performSearch();
   };
 
+  const handleStudyClick = (studyInstanceUid: string) => {
+    const query = new URLSearchParams({
+      StudyInstanceUIDs: studyInstanceUid,
+    });
+    window.location.href = `/studyid?${query.toString()}`;
+  };
+
   useEffect(() => {
     if (hasAutoSearched.current) {
       return;
@@ -64,7 +71,7 @@ export default function WorklistPage() {
                 />
               </svg>
             </div>
-            <h1>QIDO WORKLIST</h1>
+            <h1>VSP WORKLIST</h1>
           </div>
           <div className={`status-pill ${loading ? "loading" : "ready"}`}>
             <span className="status-dot" />
@@ -96,7 +103,11 @@ export default function WorklistPage() {
 
         <section className="panel-card worklist-results">
           <h2>Studies ({studies.length})</h2>
-          <WorklistTable studies={studies} loading={loading} />
+          <WorklistTable
+            studies={studies}
+            loading={loading}
+            onStudyClick={handleStudyClick}
+          />
         </section>
       </main>
     </div>

@@ -248,6 +248,14 @@ body {
   color: #ececec;
 }
 
+.worklist-row {
+  cursor: pointer;
+}
+
+.worklist-row:hover {
+  background: #121212;
+}
+
 .segment-actions {
   display: flex;
   align-items: center;
