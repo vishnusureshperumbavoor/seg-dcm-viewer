@@ -48,7 +48,7 @@ A high-performance, web-based 3D viewer for DICOM Segmentation (SEG) files. This
 
 1. **Start a local Orthanc server (DICOMweb backend):**
    ```bash
-   docker run --rm -p 8042:8042 -p 4242:4242 jodogne/orthanc-plugins
+   docker compose up -d
    ```
 
 2. **Start the development server:**
@@ -60,7 +60,7 @@ A high-performance, web-based 3D viewer for DICOM Segmentation (SEG) files. This
 
 ### 📤 Uploading Data to Orthanc
 
-To search and view DICOM studies in the viewer, you need to populate your local Orthanc instance:
+To search and view DICOM studies in the viewer, you need to populate your local Orthanc instance. If you do not have any DICOM data on hand, you can download a sample dataset from [Hugging Face](https://huggingface.co/datasets/vishnusureshperumbavoor/dicom_public_dataset/tree/main).
 
 1. **Open Orthanc Explorer 2**:
    Navigate to [http://localhost:8042/ui/app/index.html](http://localhost:8042/ui/app/index.html) (or click **Open Orthanc Explorer 2** from the default page at [http://localhost:8042](http://localhost:8042)).
