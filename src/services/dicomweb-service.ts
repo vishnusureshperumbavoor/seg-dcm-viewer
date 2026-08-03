@@ -1,4 +1,5 @@
-import cornerstoneWADOImageLoader from "cornerstone-wado-image-loader";
+import cornerstoneWADOImageLoader from "@cornerstonejs/dicom-image-loader";
+import { metaData } from "@cornerstonejs/core";
 import { DicomWebInstance } from "../types/dicomweb";
 
 export const DEFAULT_WADO_BASE = "/dicom-web";
@@ -8,6 +9,73 @@ const SOP_INSTANCE_UID_TAG = "00080018";
 const SERIES_INSTANCE_UID_TAG = "0020000E";
 const INSTANCE_NUMBER_TAG = "00200013";
 const NUMBER_OF_FRAMES_TAG = "00280008";
+
+const instanceMetadataMap = new Map<string, Record<string, any>>();
+
+const normalizeImageIdKey = (imageId: string): string => {
+  const match = imageId.match(/\/studies\/.*/);
+  return match ? match[0] : imageId;
+};
+
+function customMetadataProvider(type: string, imageId: string) {
+  const key = normalizeImageIdKey(imageId);
+  const instance = instanceMetadataMap.get(key);
+  if (!instance) return undefined;
+
+  if (type === "imagePixelModule") {
+    return {
+      samplesPerPixel: instance["00280002"]?.Value?.[0] ?? 1,
+      photometricInterpretation: instance["00280004"]?.Value?.[0] ?? "MONOCHROME2",
+      rows: instance["00280010"]?.Value?.[0],
+      columns: instance["00280011"]?.Value?.[0],
+      bitsAllocated: instance["00280100"]?.Value?.[0] ?? 16,
+      bitsStored: instance["00280101"]?.Value?.[0] ?? 16,
+      highBit: instance["00280102"]?.Value?.[0] ?? 15,
+      pixelRepresentation: instance["00280103"]?.Value?.[0] ?? 0,
+    };
+  }
+
+  if (type === "generalSeriesModule") {
+    return {
+      modality: instance["00080060"]?.Value?.[0] ?? "CT",
+      seriesInstanceUID: instance["0020000E"]?.Value?.[0],
+      seriesNumber: instance["00200011"]?.Value?.[0] ?? 1,
+    };
+  }
+
+  if (type === "imagePlaneModule") {
+    const imagePositionPatient = instance["00200032"]?.Value ?? [0, 0, 0];
+    const imageOrientationPatient = instance["00200037"]?.Value ?? [1, 0, 0, 0, 1, 0];
+    const pixelSpacing = instance["00280030"]?.Value ?? [1, 1];
+    const rows = instance["00280010"]?.Value?.[0] ?? 512;
+    const columns = instance["00280011"]?.Value?.[0] ?? 512;
+
+    return {
+      imagePositionPatient,
+      imageOrientationPatient,
+      pixelSpacing,
+      rows,
+      columns,
+      rowCosines: [imageOrientationPatient[0], imageOrientationPatient[1], imageOrientationPatient[2]],
+      columnCosines: [imageOrientationPatient[3], imageOrientationPatient[4], imageOrientationPatient[5]],
+    };
+  }
+
+  return undefined;
+}
+
+metaData.addProvider(customMetadataProvider, 10000);
+
+const registerWadorsMetadata = (imageId: string, metadata: Record<string, any>) => {
+  const key = normalizeImageIdKey(imageId);
+  instanceMetadataMap.set(key, metadata);
+  try {
+    cornerstoneWADOImageLoader.wadors.metaDataManager.add(imageId, metadata);
+    cornerstoneWADOImageLoader.wadors.metaDataManager.add(key, metadata);
+  } catch (e) {
+    // Ignore if internal wadors manager throws
+  }
+};
 
 const getTagValue = (dataset: Record<string, any>, tag: string): string => {
   const element = dataset[tag];
@@ -72,10 +140,6 @@ const buildImageId = (
 ): string => {
   const instancePath = `${baseUrl}/studies/${studyInstanceUid}/series/${seriesInstanceUid}/instances/${sopInstanceUid}`;
   return `wadors:${instancePath}/frames/1`;
-};
-
-const registerWadorsMetadata = (imageId: string, metadata: Record<string, any>) => {
-  cornerstoneWADOImageLoader.wadors.metaDataManager.add(imageId, metadata);
 };
 
 export const fetchStudyInstances = async (

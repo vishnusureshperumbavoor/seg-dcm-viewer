@@ -3,7 +3,7 @@ import { CornerstoneViewport, SeriesThumbnail, Logo, PatientHeaderInfo } from ".
 import { useStudyImages } from "../hooks";
 
 export default function ViewerPage() {
-  const { imageIds, instances, loading, error } = useStudyImages();
+  const { instances, loading, error } = useStudyImages();
 
   const seriesMap = useMemo(() => {
     const map = new Map<string, typeof instances>();
