@@ -4,7 +4,7 @@ import { WLPresetToolbar } from "../components/viewport/WLPresetToolbar";
 import { useStudyImages } from "../hooks";
 
 export default function ViewerPage() {
-  const { instances, loading, error } = useStudyImages();
+  const { instances, error } = useStudyImages();
 
   const seriesMap = useMemo(() => {
     const map = new Map<string, typeof instances>();
@@ -87,11 +87,6 @@ export default function ViewerPage() {
 
           <WLPresetToolbar />
           <AIToolbar isAIActive={isAIActive} onToggleAI={setIsAIActive} />
-
-          <div className={`status-pill ${loading ? "loading" : "ready"}`}>
-            <span className="status-dot" />
-            {loading ? "Loading Study" : "Viewer Ready"}
-          </div>
         </div>
       </nav>
 
