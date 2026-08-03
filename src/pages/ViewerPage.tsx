@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CornerstoneViewport, SeriesThumbnail, Logo, PatientHeaderInfo } from "../components";
+import { CornerstoneViewport, SeriesThumbnail, Logo, PatientHeaderInfo, AIToolbar } from "../components";
 import { useStudyImages } from "../hooks";
 
 export default function ViewerPage() {
@@ -39,6 +39,7 @@ export default function ViewerPage() {
   }, [seriesMap]);
 
   const [selectedSeriesUid, setSelectedSeriesUid] = useState<string | null>(null);
+  const [isAIActive, setIsAIActive] = useState(false);
 
   // Set default selected series once seriesList is loaded
   useEffect(() => {
@@ -82,6 +83,8 @@ export default function ViewerPage() {
               patientSex={patientDetails.patientSex}
             />
           )}
+
+          <AIToolbar isAIActive={isAIActive} onToggleAI={setIsAIActive} />
 
           <div className={`status-pill ${loading ? "loading" : "ready"}`}>
             <span className="status-dot" />
@@ -134,7 +137,10 @@ export default function ViewerPage() {
                 </div>
               </div>
             ) : (
-              <CornerstoneViewport imageIds={activeImageIds} />
+              <CornerstoneViewport
+                imageIds={activeImageIds}
+                isAIActive={isAIActive}
+              />
             )}
           </div>
         </section>
