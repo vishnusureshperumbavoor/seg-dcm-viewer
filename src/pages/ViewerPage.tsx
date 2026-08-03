@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { CornerstoneViewport, SeriesThumbnail, Logo, PatientHeaderInfo, AIToolbar } from "../components";
+import { WLPresetToolbar } from "../components/viewport/WLPresetToolbar";
 import { useStudyImages } from "../hooks";
 
 export default function ViewerPage() {
@@ -84,6 +85,7 @@ export default function ViewerPage() {
             />
           )}
 
+          <WLPresetToolbar />
           <AIToolbar isAIActive={isAIActive} onToggleAI={setIsAIActive} />
 
           <div className={`status-pill ${loading ? "loading" : "ready"}`}>
