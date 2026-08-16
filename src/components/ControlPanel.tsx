@@ -126,150 +126,72 @@ export function ControlPanel({
             >
               Segmentation Info
             </h4>
-            <div
-              style={{
-                maxHeight: "220px",
-                overflowY: "auto",
-                border: "1px solid #222225",
-                borderRadius: "6px",
-                background: "#09090b",
-              }}
-            >
-              <table
-                style={{
-                  width: "100%",
-                  fontSize: "13px",
-                  borderCollapse: "collapse",
-                  color: "#e5e7eb",
-                }}
-              >
-                <thead>
-                  <tr style={{ background: "#222225" }}>
-                    <th style={{ textAlign: "left", padding: "6px" }}>Name</th>
-                    <th style={{ textAlign: "left", padding: "6px" }}>
-                      Category
-                    </th>
-                    <th style={{ textAlign: "left", padding: "6px" }}>
-                      Dims (mm)
-                    </th>
-                    <th style={{ textAlign: "left", padding: "6px" }}>
-                      Volume (cc)
-                    </th>
-                    <th style={{ textAlign: "left", padding: "6px" }}>
-                      Voxels
-                    </th>
-                    <th style={{ width: "32px" }}></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {segStructures.map((s, idx) => (
-                    <tr key={idx} style={{ borderBottom: "1px solid #222225" }}>
-                      <td style={{ padding: "6px" }}>{s.name}</td>
-                      <td style={{ padding: "6px", color: "#cbd5e1" }}>
-                        {s.category}
-                      </td>
-                      <td style={{ padding: "6px", color: "#cbd5e1" }}>
-                        {s.dimension_mm
-                          .map((d: number) => d.toFixed(2))
-                          .join(" × ")}
-                      </td>
-                      <td style={{ padding: "6px", color: "#cbd5e1" }}>
-                        {s.volume_cc.toFixed(3)}
-                      </td>
-                      <td style={{ padding: "6px", color: "#cbd5e1" }}>
-                        {s.voxel_count}
-                      </td>
-                      <td style={{ padding: "6px", textAlign: "right" }}>
+            <div className="aesthetic-cards-container">
+              {segStructures.map((s, idx) => {
+                const colors = [
+                  '#ef4444', // Red
+                  '#22c55e', // Green
+                  '#3b82f6', // Blue
+                  '#eab308', // Yellow
+                  '#a855f7', // Magenta
+                  '#06b6d4', // Cyan
+                  '#71717a', // Gray
+                  '#f97316', // Orange
+                ];
+                const cardColor = colors[idx % colors.length];
+                const isVisible = segmentVisibility?.[s.segment_number] !== false;
+
+                return (
+                  <div
+                    key={idx}
+                    className="segment-card"
+                    style={{
+                      borderLeft: `4px solid ${cardColor}`,
+                    }}
+                  >
+                    <div className="segment-card-header">
+                      <div>
+                        <div className="segment-card-title">{s.name}</div>
+                        <div className="segment-card-subtitle">{s.category}</div>
+                      </div>
+                      <div className="segment-card-actions">
                         <button
-                          style={{
-                            background: "none",
-                            border: "none",
-                            cursor: "pointer",
-                            padding: 0,
-                            outline: "none",
-                          }}
-                          title={
-                            segmentVisibility?.[s.segment_number] !== false
-                              ? "Hide segment"
-                              : "Show segment"
-                          }
+                          className="action-icon-btn"
+                          title={isVisible ? "Hide segment" : "Show segment"}
                           onClick={() =>
                             onToggleSegmentVisibility &&
                             onToggleSegmentVisibility(s.segment_number)
                           }
                         >
-                          {segmentVisibility?.[s.segment_number] !== false ? (
-                            <svg
-                              width="18"
-                              height="18"
-                              viewBox="0 0 20 20"
-                              fill="none"
-                            >
+                          {isVisible ? (
+                            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
                               <path
                                 d="M1.458 10.001C2.733 5.943 6.13 3.333 10 3.333c3.87 0 7.267 2.61 8.542 6.668a.833.833 0 010 .666C17.267 14.057 13.87 16.667 10 16.667c-3.87 0-7.267-2.61-8.542-6.667a.833.833 0 010-.666z"
                                 stroke="#cbd5e1"
                                 strokeWidth="1.5"
-                                fill="none"
                               />
-                              <circle
-                                cx="10"
-                                cy="10"
-                                r="3"
-                                stroke="#cbd5e1"
-                                strokeWidth="1.5"
-                                fill="none"
-                              />
+                              <circle cx="10" cy="10" r="3" stroke="#cbd5e1" strokeWidth="1.5" />
                             </svg>
                           ) : (
-                            <svg
-                              width="18"
-                              height="18"
-                              viewBox="0 0 20 20"
-                              fill="none"
-                            >
+                            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
                               <path
                                 d="M3 3l14 14M1.458 10.001C2.733 5.943 6.13 3.333 10 3.333c1.13 0 2.21.2 3.2.57M18.542 10.667A8.97 8.97 0 0110 16.667c-3.87 0-7.267-2.61-8.542-6.667a.833.833 0 010-.666A8.97 8.97 0 016.8 3.903"
-                                stroke="#cbd5e1"
+                                stroke="#a1a1aa"
                                 strokeWidth="1.5"
-                                fill="none"
                               />
-                              <circle
-                                cx="10"
-                                cy="10"
-                                r="3"
-                                stroke="#cbd5e1"
-                                strokeWidth="1.5"
-                                fill="none"
-                              />
+                              <circle cx="10" cy="10" r="3" stroke="#a1a1aa" strokeWidth="1.5" />
                             </svg>
                           )}
                         </button>
                         <button
-                          style={{
-                            background: "none",
-                            border: "none",
-                            cursor: "pointer",
-                            padding: 0,
-                            marginLeft: "8px",
-                            fontSize: "13px",
-                            display: "flex",
-                            alignItems: "center",
-                            textDecoration: "underline",
-                            color: "#93c5fd",
-                          }}
+                          className="action-icon-btn"
+                          style={{ marginLeft: "4px" }}
                           title="Export as STL"
                           onClick={() =>
                             onExportSTL && onExportSTL(s.segment_number)
                           }
                         >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="16"
-                            height="16"
-                            fill="none"
-                            viewBox="0 0 20 20"
-                            style={{ marginRight: "4px" }}
-                          >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 20 20">
                             <path
                               d="M10 3v10m0 0l-4-4m4 4l4-4M4 17h12"
                               stroke="#93c5fd"
@@ -279,11 +201,28 @@ export function ControlPanel({
                             />
                           </svg>
                         </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </div>
+                    </div>
+
+                    <div className="segment-card-details">
+                      <div className="detail-item">
+                        <span className="detail-label">Dimensions</span>
+                        <span className="detail-value text-ellipsis">
+                          {s.dimension_mm.map((d: number) => d.toFixed(1)).join("×")} mm
+                        </span>
+                      </div>
+                      <div className="detail-item">
+                        <span className="detail-label">Volume</span>
+                        <span className="detail-value">{s.volume_cc.toFixed(2)} cc</span>
+                      </div>
+                      <div className="detail-item">
+                        <span className="detail-label">Voxels</span>
+                        <span className="detail-value">{s.voxel_count.toLocaleString()}</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
