@@ -39,8 +39,7 @@ export default function App() {
     } catch (error) {
       console.error("Error parsing SEG file:", error);
       alert(
-        `Could not parse the provided SEG file. ${
-          error instanceof Error ? error.message : ""
+        `Could not parse the provided SEG file. ${error instanceof Error ? error.message : ""
         }`
       );
     } finally {
@@ -61,7 +60,7 @@ export default function App() {
         display: "flex",
         height: "100vh",
         width: "100%",
-        backgroundColor: "#0b1220",
+        backgroundColor: "#09090b",
       }}
     >
       <ControlPanel
@@ -74,14 +73,14 @@ export default function App() {
           vtkViewerRef.current?.exportSTL(segmentNumber);
         }}
       />
-      <div style={{ flex: 1, padding: "16px", backgroundColor: "#111827" }}>
+      <div style={{ flex: 1, padding: "16px", backgroundColor: "#121214" }}>
         <div
           style={{
             height: "100%",
             width: "100%",
-            backgroundColor: "#0f172a",
+            backgroundColor: "#09090b",
             borderRadius: "8px",
-            border: "1px solid #1f2937",
+            border: "1px solid #222225",
             boxShadow: "0 12px 24px rgba(0, 0, 0, 0.35)",
           }}
         >

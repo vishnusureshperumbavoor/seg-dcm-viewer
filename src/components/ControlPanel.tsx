@@ -20,8 +20,8 @@ export function ControlPanel({
       style={{
         width: "480px",
         height: "100vh",
-        borderRight: "1px solid #1f2937",
-        backgroundColor: "#111827",
+        borderRight: "1px solid #222225",
+        backgroundColor: "#121214",
         color: "#e5e7eb",
         display: "flex",
         flexDirection: "column",
@@ -57,18 +57,25 @@ export function ControlPanel({
               const input = document.getElementById("dicom-seg-upload");
               if (input) input.click();
             }}
-            style={{
-              width: "100%",
-              padding: "12px",
-              backgroundColor: "#2563eb",
-              color: "#ffffff",
-              border: "1px solid #3b82f6",
-              borderRadius: "6px",
-              cursor: "pointer",
-              marginBottom: "8px",
-            }}
+            className="aesthetic-upload-btn"
             disabled={isLoading}
           >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              style={{ flexShrink: 0 }}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+              />
+            </svg>
             Upload DICOM SEG
           </button>
           <input
@@ -123,9 +130,9 @@ export function ControlPanel({
               style={{
                 maxHeight: "220px",
                 overflowY: "auto",
-                border: "1px solid #1f2937",
+                border: "1px solid #222225",
                 borderRadius: "6px",
-                background: "#0f172a",
+                background: "#09090b",
               }}
             >
               <table
@@ -137,7 +144,7 @@ export function ControlPanel({
                 }}
               >
                 <thead>
-                  <tr style={{ background: "#1e293b" }}>
+                  <tr style={{ background: "#222225" }}>
                     <th style={{ textAlign: "left", padding: "6px" }}>Name</th>
                     <th style={{ textAlign: "left", padding: "6px" }}>
                       Category
@@ -156,7 +163,7 @@ export function ControlPanel({
                 </thead>
                 <tbody>
                   {segStructures.map((s, idx) => (
-                    <tr key={idx} style={{ borderBottom: "1px solid #1f2937" }}>
+                    <tr key={idx} style={{ borderBottom: "1px solid #222225" }}>
                       <td style={{ padding: "6px" }}>{s.name}</td>
                       <td style={{ padding: "6px", color: "#cbd5e1" }}>
                         {s.category}
